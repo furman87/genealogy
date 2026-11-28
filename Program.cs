@@ -7,6 +7,10 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 
+const string contentSecurityPolicy = "default-src 'none'; base-uri 'none'; form-action 'self'; " +
+    "frame-ancestors 'self'; object-src 'none'; script-src 'self'; style-src 'self'; " +
+    "img-src 'self'; font-src 'self'; media-src 'self'";
+
 var builder = WebApplication.CreateBuilder(args);
 var storage = new ClubStorage(builder.Configuration, builder.Environment);
 var webRoot = Path.GetFullPath(builder.Environment.WebRootPath ??
@@ -28,6 +32,7 @@ builder.Services.AddDataProtection().SetApplicationName("Colonial Heritage Genea
     .PersistKeysToFileSystem(new DirectoryInfo(storage.KeyDirectory));
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = ClubStorage.MaxRequestBytes);
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = ClubStorage.MaxUploadBytes);
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
     options.Cookie.Name = "Genealogy.Session";
@@ -82,6 +87,7 @@ if (!app.Environment.IsDevelopment())
 
 app.Use(async (context, next) =>
 {
+    context.Response.Headers["Content-Security-Policy"] = contentSecurityPolicy;
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
