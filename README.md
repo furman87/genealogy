@@ -33,6 +33,7 @@ Sign in from the header to open **Club administration**. After the first admin i
 
 - **Homepage** edits the headline, opening paragraph, and footer email address. Select words and choose **Toggle highlight** to give them the gold italic style, or put asterisks around them like `*story.*`. Use a new line to break the headline. Leave the club email blank to hide it from the public footer.
 - **Mission** updates the draft statement on the homepage.
+- **Announcements** posts short updates with a heading and message. The latest posts appear first on the public homepage. Open a post to edit or delete it.
 - **Meetings** posts or edits meeting dates, times, and locations. The public schedule shows upcoming meetings in Eastern time.
 - **Resources** accepts PDF or PPTX slides and MP4 or WebM videos up to 100 MB each. For public resources, you can also post an HTTPS link, such as a link to a hosted video. To protect material with a club login, upload the file and leave **Require a club sign-in** checked.
 - **Members** creates accounts when the club is ready. Share each temporary password privately. Members can change it from **Account**. Resetting a password or revoking access ends the member’s existing sessions.

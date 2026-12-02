@@ -159,6 +159,18 @@ h3 { font-size: 1.5rem; letter-spacing: -.025em; }
 }
 .hero-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
 
+.home-announcements { background: var(--parchment); border-bottom: 1px solid var(--line); padding-block: clamp(1.8rem, 4vw, 3rem); }
+.announcement-list { display: grid; gap: .75rem; margin-top: .95rem; }
+.announcement-card {
+    padding: 1rem clamp(1rem, 3vw, 1.4rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 3px solid #b48d4e;
+    border-radius: .35rem;
+    overflow-wrap: anywhere;
+}
+.announcement-card p { max-width: 75ch; margin-top: .38rem; color: var(--muted); }
+
 .home-content {
     display: grid;
     grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);

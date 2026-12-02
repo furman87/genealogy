@@ -1,0 +1,61 @@
+@page "/admin/announcements/{id:long:min(1)?}"
+@model Genealogy.Pages.Admin.AnnouncementsModel
+@using static Genealogy.Pages.Admin.AnnouncementsModel.AnnouncementInput
+@{
+    ViewData["Title"] = Model.AnnouncementId.HasValue ? "Edit announcement" : "Manage announcements";
+}
+@if (Model.Status is not null)
+{
+    <p class="notice" role="status">@Model.Status</p>
+}
+<div class="admin-columns">
+    <section class="panel">
+        <h2>@(Model.AnnouncementId.HasValue ? "Announcement details" : "Post an announcement")</h2>
+        <form method="post" class="editor-form">
+            <div class="field">
+                <label asp-for="Input.Heading"></label>
+                <input asp-for="Input.Heading" maxlength="@HeadingMaxLength" required>
+                <span asp-validation-for="Input.Heading" class="validation"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Message"></label>
+                <textarea asp-for="Input.Message" rows="6" maxlength="@MessageMaxLength" aria-describedby="message-help" required></textarea>
+                <small id="message-help">Up to @MessageMaxLength.ToString("N0") characters. Posted announcements are visible on the public homepage.</small>
+                <span asp-validation-for="Input.Message" class="validation"></span>
+            </div>
+            <button class="button button-primary" type="submit">@(Model.AnnouncementId.HasValue ? "Save announcement" : "Post announcement")</button>
+        </form>
+        @if (Model.AnnouncementId is long announcementId)
+        {
+            <details class="delete-panel">
+                <summary>Delete announcement</summary>
+                <p>This removes the announcement from the homepage.</p>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@announcementId">
+                    <button type="submit" class="button button-danger">Delete announcement</button>
+                </form>
+            </details>
+        }
+    </section>
+    @if (Model.AnnouncementId is null)
+    {
+        <section class="panel">
+            <h2>Posted announcements</h2>
+            @if (Model.Announcements.Count == 0)
+            {
+                <p>No announcements have been posted.</p>
+            }
+            else
+            {
+                <ul class="manage-list">
+                    @foreach (var announcement in Model.Announcements)
+                    {
+                        <li>
+                            <strong>@announcement.Heading</strong>
+                            <a class="text-link" asp-route-id="@announcement.Id" aria-label="Edit @announcement.Heading">Edit</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>

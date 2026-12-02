@@ -10,6 +10,7 @@ public sealed class IndexModel(ClubData data, ClubClock clock) : PageModel
     public string Mission { get; private set; } = "";
     public IHtmlContent HeroHeadline { get; private set; } = HtmlString.Empty;
     public string HeroIntroduction { get; private set; } = "";
+    public IReadOnlyList<Announcement> Announcements { get; private set; } = [];
     public IReadOnlyList<Meeting> Meetings { get; private set; } = [];
 
     public async Task OnGetAsync()
@@ -18,6 +19,7 @@ public sealed class IndexModel(ClubData data, ClubClock clock) : PageModel
         Mission = content.Mission;
         HeroHeadline = FormatHeadline(content.HeroHeadline);
         HeroIntroduction = content.HeroIntroduction;
+        Announcements = await data.ListAnnouncementsAsync();
         Meetings = await data.ListMeetingsAsync(clock.Now, limit: 3);
     }
 

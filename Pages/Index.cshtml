@@ -22,6 +22,23 @@
              alt="A hand-drawn family tree in an open ledger beside old portraits and a brass magnifying glass" fetchpriority="high">
     </div>
 </section>
+@if (Model.Announcements.Count > 0)
+{
+    <section class="home-announcements" aria-labelledby="announcements-title">
+        <div class="shell">
+            <h2 id="announcements-title">Announcements</h2>
+            <div class="announcement-list">
+                @foreach (var announcement in Model.Announcements)
+                {
+                    <article class="announcement-card">
+                        <h3>@announcement.Heading</h3>
+                        <p class="preserve">@announcement.Message</p>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
 <div class="shell home-content">
     <section class="mission" aria-labelledby="mission-title">
         <p class="eyebrow"><partial name="_Icon" model='"book"' /> About the club</p>

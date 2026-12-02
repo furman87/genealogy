@@ -49,6 +49,8 @@ public sealed record Meeting(long Id, string Title, string StartsAt, string? Loc
 
 public sealed record HomepageContent(string Mission, string HeroHeadline, string HeroIntroduction, string? ClubEmail);
 
+public sealed record Announcement(long Id, string Heading, string Message);
+
 public sealed record Resource(
     long Id, string Title, string Kind, string? Description, bool MembersOnly,
     string? ExternalUrl, string? StorageKey, string? OriginalName, string? ContentType, long Revision)
@@ -95,7 +97,7 @@ public sealed class ClubData(ClubStorage storage)
         await connection.OpenAsync();
         using var transaction = connection.BeginTransaction(deferred: false);
         var version = await connection.ExecuteScalarAsync<int>("PRAGMA user_version;", transaction: transaction);
-        if (version > 3)
+        if (version > 4)
             throw new InvalidOperationException("This database was created by a newer version of the site.");
 
         if (version == 0)
@@ -158,6 +160,18 @@ public sealed class ClubData(ClubStorage storage)
                 """, transaction: transaction);
         }
 
+        if (version < 4)
+        {
+            await connection.ExecuteAsync("""
+                CREATE TABLE Announcements (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Heading TEXT NOT NULL,
+                    Message TEXT NOT NULL
+                );
+                PRAGMA user_version = 4;
+                """, transaction: transaction);
+        }
+
         transaction.Commit();
     }
 
@@ -187,6 +201,35 @@ public sealed class ClubData(ClubStorage storage)
     {
         await using var connection = Connect();
         await connection.ExecuteAsync("UPDATE ClubSettings SET Mission = @Mission WHERE Id = 1", new { Mission = mission });
+    }
+
+    public async Task<IReadOnlyList<Announcement>> ListAnnouncementsAsync()
+    {
+        await using var connection = Connect();
+        return (await connection.QueryAsync<Announcement>(
+            "SELECT Id, Heading, Message FROM Announcements ORDER BY Id DESC")).AsList();
+    }
+
+    public async Task<Announcement?> FindAnnouncementAsync(long id)
+    {
+        await using var connection = Connect();
+        return await connection.QuerySingleOrDefaultAsync<Announcement>(
+            "SELECT Id, Heading, Message FROM Announcements WHERE Id = @Id", new { Id = id });
+    }
+
+    public async Task<bool> SaveAnnouncementAsync(Announcement announcement)
+    {
+        await using var connection = Connect();
+        var sql = announcement.Id == 0
+            ? "INSERT INTO Announcements (Heading, Message) VALUES (@Heading, @Message)"
+            : "UPDATE Announcements SET Heading = @Heading, Message = @Message WHERE Id = @Id";
+        return await connection.ExecuteAsync(sql, announcement) == 1;
+    }
+
+    public async Task<bool> DeleteAnnouncementAsync(long id)
+    {
+        await using var connection = Connect();
+        return await connection.ExecuteAsync("DELETE FROM Announcements WHERE Id = @Id", new { Id = id }) == 1;
     }
 
     public async Task<IReadOnlyList<Meeting>> ListMeetingsAsync(string? since = null, int limit = -1)
